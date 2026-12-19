@@ -9,7 +9,7 @@ namespace Inventory.Application.Common.Interfaces;
 /// e.g. receiving a purchase order touches the order, every product's stock and
 /// adds stock movement rows. That all has to succeed as one operation.
 /// </summary>
-public interface IUnitOfWork : IDisposable
+public interface IUnitOfWork
 {
     IRepository<User> Users { get; }
     ICategoryRepository Categories { get; }

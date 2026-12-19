@@ -1,4 +1,6 @@
+using Inventory.Application.Common.Interfaces;
 using Inventory.Infrastructure.Persistence;
+using Inventory.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +30,9 @@ public static class DependencyInjection
             options.ConfigureWarnings(w =>
                 w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning));
         });
+
+        // scoped = one instance per HTTP request, so every repo in a request shares the same DbContext
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }

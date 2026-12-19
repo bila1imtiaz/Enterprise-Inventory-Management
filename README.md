@@ -24,6 +24,8 @@ src/
   Inventory.Application     -> DTOs, service interfaces, use cases
   Inventory.Infrastructure  -> EF Core DbContext, configurations, migrations, repositories
   Inventory.API             -> controllers, auth, startup
+tests/
+  Inventory.Tests           -> xUnit tests (domain rules + services against in-memory SQLite)
 ```
 
 ## OOP in the domain
@@ -33,6 +35,16 @@ src/
 - **Polymorphism** - `Complete()` calls `ApplyStockChange()`, which adds stock for purchase orders and removes it for sales orders
 - **Encapsulation** - stock can only change through `Product.IncreaseStock()` / `DecreaseStock()`
 - **Interfaces** - `ISoftDeletable` is used by the DbContext to filter out deleted rows
+- **Generic base classes** - `Repository<T>`, `OrderRepository<TOrder, TLine>` and `OrderServiceBase<TOrder, TLine, TDto>`
+  hold the shared logic; the purchase/sales versions only override what's different
+  (e.g. `SalesOrderService` overrides `BeforeSubmitAsync` to check stock)
+
+## Data access
+
+- **Repository pattern** - one generic `Repository<T>` + specific repositories where extra queries are needed
+- **Unit of Work** - all repositories share one DbContext, `SaveChangesAsync` commits everything at once
+  (receiving a PO updates the order, product stock and stock history in a single transaction)
+- **Optimistic concurrency** - `RowVersion` on products, conflicts come back as a friendly 409
 
 ## Getting Started
 
@@ -46,4 +58,7 @@ dotnet tool restore
 dotnet ef database update -p src/Inventory.Infrastructure -s src/Inventory.API
 
 dotnet run --project src/Inventory.API
+
+# run the tests (no SQL Server needed, they use in-memory SQLite)
+dotnet test
 ```

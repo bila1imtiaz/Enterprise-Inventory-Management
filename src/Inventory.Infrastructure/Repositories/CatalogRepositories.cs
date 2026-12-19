@@ -79,6 +79,9 @@ public class ProductRepository : Repository<Product>, IProductRepository
             .OrderBy(p => p.QuantityInStock)
             .ToListAsync(ct);
 
+    public Task<bool> IsCategoryInUseAsync(int categoryId, CancellationToken ct = default)
+        => DbSet.IgnoreQueryFilters().AnyAsync(p => p.CategoryId == categoryId, ct);
+
     private IQueryable<Product> WithDetails()
         => DbSet.Include(p => p.Category).Include(p => p.Supplier);
 }

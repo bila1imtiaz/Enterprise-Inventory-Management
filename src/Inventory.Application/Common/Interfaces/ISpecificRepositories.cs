@@ -23,6 +23,9 @@ public interface IProductRepository : IRepository<Product>
     Task<PagedResult<Product>> SearchAsync(ProductQueryParams query, CancellationToken ct = default);
 
     Task<IReadOnlyList<Product>> GetLowStockAsync(CancellationToken ct = default);
+
+    // includes soft deleted products, they still hold a FK to the category
+    Task<bool> IsCategoryInUseAsync(int categoryId, CancellationToken ct = default);
 }
 
 public interface IStockMovementRepository : IRepository<StockMovement>

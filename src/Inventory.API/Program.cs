@@ -1,9 +1,11 @@
+using Inventory.Application;
 using Inventory.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // db context + everything from the Infrastructure project
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddApplication();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
